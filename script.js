@@ -16,6 +16,9 @@ const content = {
     proj3Eyebrow: "SENIOR PROJECT · BACHELOR'S THESIS · 2025",
     proj3Desc: 'ประเมินความสามารถกระบวนการเชื่อมเลเซอร์ Housing & Inlet Disc และ Diffuser & Bottle ของ Hybrid Inflator LE3-120R ที่ Daicel Safety Systems (Thailand) หาค่าพารามิเตอร์ที่เหมาะสมผ่าน Focus Check → Rough/Detail MAP → Soundness Test จนค่า Cpk ทุกจุดวัดผ่านเกณฑ์ ≥ 1.67',
     proj3Cta: 'อ่านสรุปโปรเจกต์ →',
+    proj4Eyebrow: 'MY DESIGN · MACHINE CONCEPT',
+    proj4Desc: 'แนวคิดเครื่องพิมพ์สกรีนอัตโนมัติ โต๊ะหมุน 4 สถานี ชุดปาดสี แขนหยิบชิ้นงาน และสายพานเข้าเตาอบแห้ง พร้อม 3D simulation แสดงลำดับการทำงาน',
+    proj4Cta: 'ดูแนวคิด 3D →',
     navCerts: 'Certifications',
     navBack: '← Back Home',
     navContact: 'Contact Me',
@@ -66,6 +69,9 @@ const content = {
     proj3Eyebrow: "SENIOR PROJECT · BACHELOR'S THESIS · 2025",
     proj3Desc: 'Evaluated the laser welding process capability for Housing & Inlet Disc and Diffuser & Bottle on the LE3-120R hybrid inflator line at Daicel Safety Systems (Thailand). Tuned parameters through Focus Check → Rough/Detail MAP → Soundness Test until every measured point reached Cpk ≥ 1.67.',
     proj3Cta: 'Read Project Summary →',
+    proj4Eyebrow: 'MY DESIGN · MACHINE CONCEPT',
+    proj4Desc: 'Concept for an automatic screen printing machine: 4-station rotary table, squeegee unit, pick-and-place arm and a drying conveyor, with a 3D simulation of the work cycle.',
+    proj4Cta: 'View 3D Concept →',
     navCerts: 'Certifications',
     navBack: '← Back Home',
     navContact: 'Contact Me',
@@ -317,6 +323,9 @@ function updateContent() {
   document.getElementById('proj3-eyebrow').textContent = c.proj3Eyebrow;
   document.getElementById('proj3-desc').textContent = c.proj3Desc;
   document.getElementById('proj3-cta').textContent = c.proj3Cta;
+  document.getElementById('proj4-eyebrow').textContent = c.proj4Eyebrow;
+  document.getElementById('proj4-desc').textContent = c.proj4Desc;
+  document.getElementById('proj4-cta').textContent = c.proj4Cta;
   document.querySelector('#work .h2').textContent = c.eduTitle;
   document.querySelector('.section-head-row .h2').textContent = c.featuredCerts;
   document.querySelector('.section-head-row .btn-outline-pill').textContent = c.viewAll;
