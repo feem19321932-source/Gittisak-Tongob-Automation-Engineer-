@@ -22,6 +22,9 @@ const content = {
     proj5Eyebrow: 'SELF-STUDY · PLC · WINDOWS APP',
     proj5Desc: 'โปรแกรม Windows ต่อ PLC Mitsubishi FX5U ผ่าน Modbus TCP อ่านค่า D, M, Y แบบเรียลไทม์ สั่ง ON/OFF และเขียนค่าลง PLC พร้อมตัวอย่างจำลองให้ลองเล่น และดาวน์โหลดโปรแกรมได้',
     proj5Cta: 'ลองตัวอย่าง / ดาวน์โหลด →',
+    proj6Eyebrow: 'SELF-STUDY · PLC · WEB',
+    proj6Desc: 'เว็บแดชบอร์ดอ่านข้อมูลจาก PLC FX5U แบบเรียลไทม์ ด้วย Node.js, Socket.io และ Modbus TCP แสดงค่า OEE ยอดผลิต ของเสีย และสั่งเริ่ม/หยุดเครื่องจากเบราว์เซอร์ พร้อมตัวอย่างจำลองให้ลองเล่น',
+    proj6Cta: 'ลองตัวอย่าง →',
     transcriptLink: 'ดูใบแสดงผลการศึกษา (ปิดข้อมูลส่วนตัว) →',
     navCerts: 'Certifications',
     navBack: '← Back Home',
@@ -79,6 +82,9 @@ const content = {
     proj5Eyebrow: 'SELF-STUDY · PLC · WINDOWS APP',
     proj5Desc: 'A Windows app that connects to a Mitsubishi FX5U PLC over Modbus TCP: live D, M and Y readings, ON/OFF control and register writes — with a simulated demo to try in the browser and a downloadable build.',
     proj5Cta: 'Try the Demo / Download →',
+    proj6Eyebrow: 'SELF-STUDY · PLC · WEB',
+    proj6Desc: 'A web dashboard that reads a Mitsubishi FX5U in real time with Node.js, Socket.io and Modbus TCP: OEE, production and reject counts, plus start/stop from the browser — with a simulated demo to try.',
+    proj6Cta: 'Try the Demo →',
     transcriptLink: 'View transcript (personal data redacted) →',
     navCerts: 'Certifications',
     navBack: '← Back Home',
@@ -337,6 +343,9 @@ function updateContent() {
   document.getElementById('proj5-eyebrow').textContent = c.proj5Eyebrow;
   document.getElementById('proj5-desc').textContent = c.proj5Desc;
   document.getElementById('proj5-cta').textContent = c.proj5Cta;
+  document.getElementById('proj6-eyebrow').textContent = c.proj6Eyebrow;
+  document.getElementById('proj6-desc').textContent = c.proj6Desc;
+  document.getElementById('proj6-cta').textContent = c.proj6Cta;
   document.querySelector('#work .h2').textContent = c.eduTitle;
   document.getElementById('transcript-link').textContent = c.transcriptLink;
   document.querySelector('.section-head-row .h2').textContent = c.featuredCerts;
