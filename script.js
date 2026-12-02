@@ -25,6 +25,9 @@ const content = {
     proj6Eyebrow: 'SELF-STUDY · PLC · WEB',
     proj6Desc: 'เว็บแดชบอร์ดอ่านข้อมูลจาก PLC FX5U แบบเรียลไทม์ ด้วย Node.js, Socket.io และ Modbus TCP แสดงค่า OEE ยอดผลิต ของเสีย และสั่งเริ่ม/หยุดเครื่องจากเบราว์เซอร์ พร้อมตัวอย่างจำลองให้ลองเล่น',
     proj6Cta: 'ลองตัวอย่าง →',
+    proj7Eyebrow: 'SELF-STUDY · DESIGN · VISION × PLC',
+    proj7Desc: 'แบบร่างระบบตรวจชิ้นงานด้วย AI Vision บน Raspberry Pi 5 ส่งผล OK/NG และขนาดให้ PLC FX5U ผ่าน Modbus TCP พร้อมหน้าจอ HMI จำลอง (Operator / Engineer) ให้ลองเล่น',
+    proj7Cta: 'ลองหน้าจอจำลอง →',
     transcriptLink: 'ดูใบแสดงผลการศึกษา (ปิดข้อมูลส่วนตัว) →',
     navCerts: 'Certifications',
     navBack: '← Back Home',
@@ -85,6 +88,9 @@ const content = {
     proj6Eyebrow: 'SELF-STUDY · PLC · WEB',
     proj6Desc: 'A web dashboard that reads a Mitsubishi FX5U in real time with Node.js, Socket.io and Modbus TCP: OEE, production and reject counts, plus start/stop from the browser — with a simulated demo to try.',
     proj6Cta: 'Try the Demo →',
+    proj7Eyebrow: 'SELF-STUDY · DESIGN · VISION × PLC',
+    proj7Desc: 'A design for a camera inspection system on a Raspberry Pi 5 that sends OK/NG and part dimensions to a Mitsubishi FX5U over Modbus TCP — with a simulated Operator / Engineer HMI to try.',
+    proj7Cta: 'Try the Simulated HMI →',
     transcriptLink: 'View transcript (personal data redacted) →',
     navCerts: 'Certifications',
     navBack: '← Back Home',
@@ -346,6 +352,9 @@ function updateContent() {
   document.getElementById('proj6-eyebrow').textContent = c.proj6Eyebrow;
   document.getElementById('proj6-desc').textContent = c.proj6Desc;
   document.getElementById('proj6-cta').textContent = c.proj6Cta;
+  document.getElementById('proj7-eyebrow').textContent = c.proj7Eyebrow;
+  document.getElementById('proj7-desc').textContent = c.proj7Desc;
+  document.getElementById('proj7-cta').textContent = c.proj7Cta;
   document.querySelector('#work .h2').textContent = c.eduTitle;
   document.getElementById('transcript-link').textContent = c.transcriptLink;
   document.querySelector('.section-head-row .h2').textContent = c.featuredCerts;

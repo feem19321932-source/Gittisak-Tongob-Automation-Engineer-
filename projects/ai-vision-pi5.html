@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Vision Inspection on Raspberry Pi 5 + FX5U — Gittisak Tongob</title>
+<meta name="description" content="แบบร่างระบบตรวจสอบชิ้นงานด้วย AI Vision บน Raspberry Pi 5 ส่งผล OK/NG และขนาดชิ้นงานให้ PLC Mitsubishi FX5U ผ่าน Modbus TCP — พร้อมหน้าจอ HMI จำลองให้ลองเล่น">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0a0a0a; --card:#141412; --card2:#1b1b18; --ink:#f5f5f0; --muted:#9a9a95; --muted2:#c9c7c2; --line:#2a2a26; --line2:#333330; --lime:#d7ff3d; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font-family:'Noto Sans Thai',sans-serif; font-size:15px; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+  ::selection { background:var(--lime); color:var(--bg); }
+  h1, h2, h3 { font-family:'Source Serif 4','Noto Sans Thai',serif; margin:0; }
+  code, .mono { font-family:'JetBrains Mono',ui-monospace,monospace; font-size:.9em; }
+  code { background:var(--card2); border:1px solid var(--line); border-radius:6px; padding:1px 6px; color:var(--lime); }
+  .wrapx { max-width:1200px; margin:0 auto; padding-left:24px; padding-right:24px; }
+  .topnav { position:sticky; top:0; z-index:50; background:rgba(10,10,10,.9); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+  .topnav .wrapx { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:14px; padding-bottom:14px; }
+  .logo { display:flex; align-items:center; gap:10px; color:var(--ink); text-decoration:none; font-family:'Source Serif 4',serif; font-weight:700; font-size:16px; }
+  .logo i { width:14px; height:14px; background:var(--lime); border-radius:50%; }
+  .back { color:var(--ink); text-decoration:none; border:1px solid var(--line2); padding:9px 16px; border-radius:999px; font-size:13px; font-weight:600; white-space:nowrap; }
+  .back:hover { border-color:var(--lime); color:var(--lime); }
+  header { padding-top:44px; }
+  .eyebrow { color:var(--lime); font-size:12px; letter-spacing:1.5px; font-weight:600; margin-bottom:10px; }
+  header h1 { font-size:40px; line-height:1.2; }
+  header p { color:var(--muted2); line-height:1.85; max-width:840px; margin:12px 0 0; font-size:16px; }
+  .tags { display:flex; flex-wrap:wrap; gap:8px; margin-top:18px; }
+  .tags span { border:1px solid var(--line2); border-radius:999px; padding:6px 14px; font-size:12px; }
+  section { margin-top:56px; }
+  section > .wrapx > h2 { font-size:28px; margin-bottom:8px; }
+  .lead { color:var(--muted2); line-height:1.85; max-width:860px; margin:0 0 20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:20px; min-width:0; }
+  .card h3 { font-size:17px; margin-bottom:10px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  ul.ticks { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:9px; }
+  ul.ticks li { position:relative; padding-left:22px; color:var(--muted2); line-height:1.7; }
+  ul.ticks li::before { content:'✦'; color:var(--lime); position:absolute; left:0; }
+  .note { font-size:12.5px; color:var(--muted); line-height:1.7; margin-top:12px; }
+  .btn { background:transparent; color:var(--ink); border:1px solid var(--line2); border-radius:999px; padding:9px 18px; font:600 13px 'Noto Sans Thai',sans-serif; cursor:pointer; transition:all .2s; }
+  .btn:hover { border-color:var(--lime); color:var(--lime); }
+  .btn.on { background:var(--lime); color:var(--bg); border-color:var(--lime); }
+  .ctl { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:14px; }
+  .ctl .lbl { font-size:12.5px; color:var(--muted); margin-right:2px; }
+  .warnbox { background:rgba(245,185,66,.08); border:1px solid rgba(245,185,66,.35); border-radius:12px; padding:12px 16px; font-size:13.5px; line-height:1.7; color:#f0d9a4; }
+
+  /* ---------- simulated HMI (mirrors the Tkinter layout) ---------- */
+  .stage { background:#05070a; border-radius:14px; padding:14px; border:1px solid var(--line2); }
+  .hmi { --h-bg:#12161f; --h-panel:#1c2230; --h-in:#0f172a; --h-txt:#e2e8f0; --h-mut:#94a3b8; background:var(--h-bg); color:var(--h-txt); font-family:Arial,'Noto Sans Thai',sans-serif; border-radius:8px; overflow:hidden; }
+  .hmi .top { background:var(--h-panel); display:flex; align-items:center; gap:8px; padding:8px 12px; flex-wrap:wrap; }
+  .hmi .chip { font:bold 12px 'JetBrains Mono',monospace; padding:6px 10px; background:#262e40; color:var(--h-mut); border-radius:3px; }
+  .hmi .chip.plc { font-family:Arial,sans-serif; background:#7f1d1d; color:#fff; } .hmi .chip.plc.ok { background:#15803d; }
+  .hmi .chip.cy { color:#38bdf8; }
+  .hmi .sp { flex:1; }
+  .hmi .lockt { color:#fbbf24; font:bold 12px 'JetBrains Mono',monospace; }
+  .hmi button { font:bold 12px Arial,'Noto Sans Thai',sans-serif; color:#fff; border:0; border-radius:3px; padding:9px 10px; cursor:pointer; }
+  .hmi button:disabled { opacity:.45; cursor:not-allowed; }
+  .hmi button:not(:disabled):hover { filter:brightness(1.15); }
+  .hmi .body { display:grid; grid-template-columns:1fr 340px; gap:10px; padding:10px; }
+  .hmi .view { background:#0b0e14; border:1px solid #2a3142; min-width:0; }
+  .hmi .view .hd { background:var(--h-panel); color:#cbd5e1; font:bold 11px Arial,sans-serif; padding:6px 8px; text-align:center; }
+  .hmi .view .hd.engon { color:#fbbf24; }
+  .hmi canvas { display:block; width:100%; height:auto; touch-action:none; }
+  .hmi .side { background:var(--h-panel); padding:10px; display:flex; flex-direction:column; gap:7px; min-width:0; }
+  .hmi .banner { background:#334155; color:#fff; text-align:center; font:bold 22px Arial,sans-serif; padding:10px 6px; transition:background .15s; }
+  .hmi .banner.ok { background:#16a34a; } .hmi .banner.ng { background:#dc2626; } .hmi .banner.cal { background:#0284c7; }
+  .hmi .detail { background:var(--h-bg); font:12px/1.6 'JetBrains Mono',monospace; padding:7px 8px; min-height:48px; white-space:pre-line; }
+  .hmi .spec { background:var(--h-in); border:1px solid #38425a; color:#38bdf8; font:bold 11px 'JetBrains Mono',monospace; padding:6px 4px; text-align:center; }
+  .hmi .cnts { display:flex; gap:6px; } .hmi .cnts div { flex:1; text-align:center; font:bold 13px Arial,sans-serif; padding:6px 0; }
+  .hmi .cnts .o { background:#14532d; color:#4ade80; } .hmi .cnts .n { background:#7f1d1d; color:#f87171; }
+  .hmi .row { display:flex; gap:6px; } .hmi .row > * { flex:1; }
+  .hmi .eng { border:1px solid #38425a; padding:8px 9px; display:flex; flex-direction:column; gap:5px; }
+  .hmi .eng legend { padding:0 4px; font:bold 11px Arial,sans-serif; color:var(--h-mut); }
+  .hmi .eng.open legend { color:#fbbf24; }
+  .hmi .eng label { font-size:11px; color:#cbd5e1; }
+  .hmi input[type=text], .hmi input[type=password], .hmi input[type=number] { width:100%; background:var(--h-in); color:#fff; border:1px solid #38425a; border-radius:3px; padding:5px 6px; font:12px 'JetBrains Mono',monospace; }
+  .hmi input:disabled { opacity:.5; }
+  .hmi input[type=range] { width:100%; }
+  .hmi .pin { display:none; gap:6px; } .hmi .pin.show { display:flex; } .hmi .pin input { flex:1; }
+  .b-blue { background:#2563eb; } .b-red { background:#b91c1c; } .b-teal { background:#0d9488; } .b-amb { background:#d97706; } .b-sky { background:#0284c7; } .b-ind { background:#4f46e5; } .b-slate { background:#334155; } .b-lock { background:#dc2626; }
+  .hmi .tbl { max-height:190px; overflow:auto; border-top:1px solid #2a3142; background:var(--h-bg); }
+  .hmi .tbl table { min-width:0; font:11.5px 'JetBrains Mono',monospace; }
+  .hmi .tbl th { background:#1e293b; color:var(--h-mut); font-size:10.5px; padding:6px 8px; position:sticky; top:0; }
+  .hmi .tbl td { color:#cbd5e1; padding:5px 8px; border-bottom:1px solid #1e293b; font-weight:400; white-space:nowrap; }
+  .hmi .tbl td.ng { color:#f87171; } .hmi .tbl td.ok { color:#4ade80; }
+  #log { margin-top:14px; background:#0a0a0a; border:1px solid var(--line2); border-radius:10px; height:150px; overflow:auto; padding:8px 10px; font:12px/1.55 'JetBrains Mono',monospace; color:#c9c7c2; }
+  #log .g { color:#4ade80; } #log .y { color:#f5b942; } #log .c { color:#9fd4ff; } #log .r { color:#f87171; }
+  .regs { margin-top:14px; } .regs table { min-width:0; } .regs td.v { font-family:'JetBrains Mono',monospace; color:var(--lime); text-align:right; width:90px; }
+
+  /* architecture, tables, code */
+  .arch { display:grid; grid-template-columns:1fr auto 1fr auto 1fr; gap:8px; align-items:stretch; }
+  .node { background:var(--card2); border:1px solid var(--line); border-radius:14px; padding:14px; }
+  .node b { display:block; font-family:'Source Serif 4',serif; font-size:15px; margin-bottom:6px; }
+  .node span { color:var(--muted2); font-size:12.5px; line-height:1.6; display:block; }
+  .link { display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--lime); font-size:11.5px; text-align:center; min-width:76px; gap:3px; }
+  .link i { font-style:normal; font-size:20px; line-height:1; }
+  .tw { overflow-x:auto; border:1px solid var(--line); border-radius:16px; background:var(--card); }
+  table { border-collapse:collapse; width:100%; font-size:13.5px; min-width:620px; }
+  th, td { text-align:left; padding:11px 14px; border-bottom:1px solid var(--line); vertical-align:top; line-height:1.6; }
+  th { font-size:11.5px; letter-spacing:1px; color:var(--muted); background:var(--card2); font-weight:600; }
+  td { color:var(--muted2); } td:first-child { color:var(--ink); font-weight:600; white-space:nowrap; } tr:last-child td { border-bottom:0; }
+  pre.code { margin:0; background:#0a0a0a; border:1px solid var(--line); border-radius:14px; padding:16px 18px; overflow:auto; font:12.5px/1.65 'JetBrains Mono',monospace; color:#d6d6d0; tab-size:4; }
+  .k { color:#d7ff3d; } .s { color:#9fd4ff; } .c { color:#7a7a74; font-style:italic; } .n { color:#f5b942; }
+  ol.steps { margin:0; padding-left:22px; color:var(--muted2); line-height:1.85; } ol.steps b { color:var(--ink); }
+  .footer { text-align:center; padding:26px; color:#5a5a55; font-size:13px; border-top:1px solid var(--line); margin-top:64px; }
+  @media (max-width: 1000px) { .hmi .body { grid-template-columns:1fr; } .arch { grid-template-columns:1fr; } .link { flex-direction:row; padding:4px 0; } .link i { transform:rotate(90deg); } .grid3 { grid-template-columns:1fr; } }
+  @media (max-width: 768px) {
+    .wrapx { padding-left:16px; padding-right:16px; } .logo { font-size:13px; } .back { padding:8px 12px; font-size:12px; }
+    header { padding-top:30px; } header h1 { font-size:28px; } header p { font-size:15px; }
+    section > .wrapx > h2 { font-size:24px; } section { margin-top:44px; } .grid2 { grid-template-columns:1fr; } .card { padding:14px; }
+    .stage { padding:6px; } .hmi .body { padding:6px; }
+  }
+</style>
+</head>
+<body>
+<nav class="topnav"><div class="wrapx">
+  <a class="logo" href="../index.html"><i></i>GITTISAK TONGOB</a>
+  <a class="back" href="../index.html#projects">← Back to Resume</a>
+</div></nav>
+
+<header class="wrapx">
+  <div class="eyebrow">SELF-STUDY · DESIGN &amp; SIMULATION · VISION × PLC</div>
+  <h1>AI Vision Inspection on Raspberry Pi 5</h1>
+  <p>แบบร่างระบบตรวจสอบชิ้นงานด้วยกล้อง: Raspberry Pi 5 รับสัญญาณ Trigger จาก PLC Mitsubishi FX5U ผ่าน Modbus TCP ถ่ายภาพ วัดขนาดด้วย OpenCV ตรวจตำหนิด้วย YOLO แล้วส่งผล <b>OK/NG</b> พร้อมขนาดชิ้นงานกลับไปให้ PLC สั่งคัดแยก บันทึกผลลงฐานข้อมูล และมีหน้าจอ HMI แยกโหมด Operator / Engineer</p>
+  <div class="tags"><span>Raspberry Pi 5</span><span>Python</span><span>OpenCV</span><span>YOLO (NCNN)</span><span>Modbus TCP</span><span>Mitsubishi FX5U</span><span>SQLite</span><span>Tkinter HMI</span></div>
+</header>
+
+<section>
+  <div class="wrapx">
+    <h2>ลองเล่นหน้าจอ HMI จำลอง</h2>
+    <p class="lead">หน้าจอด้านล่างจำลองการทำงานตามที่ออกแบบไว้ กดปุ่ม <b>MANUAL TRIGGER</b> หรือเปิด <b>AUTO</b> เพื่อดูลำดับ Handshake กับ PLC ผลตรวจ และตารางประวัติ ปลดล็อก Engineer Mode ด้วย PIN <code>1234</code> เพื่อลากกรอบ ROI แก้ DIM SPEC และ Calibrate ได้ <b>ภาพชิ้นงานเป็นภาพวาดจำลอง ไม่ใช่ผลจากกล้องจริง</b></p>
+    <div class="stage">
+      <div class="hmi" id="hmi">
+        <div class="top">
+          <span class="chip plc ok" id="plcChip">PLC: CONNECTED</span>
+          <span class="chip" id="hbChip">HB D110: 0</span>
+          <span class="chip cy" id="cyChip">Cycle: -- ms</span>
+          <span class="sp"></span>
+          <span class="lockt" id="lockT"></span>
+          <div class="pin" id="pinRow"><input type="password" id="pinIn" placeholder="PIN" maxlength="8" autocomplete="off"><button class="b-amb" id="pinOk">OK</button></div>
+          <button class="b-slate" id="bEng">Engineer Mode (Locked)</button>
+        </div>
+        <div class="body">
+          <div class="view">
+            <div class="hd" id="vhd">INSPECTION VIEWPORT (/shot.jpg) — Unlock Engineer Mode to Drag/Draw ROI</div>
+            <canvas id="cv" width="640" height="480" aria-label="Simulated camera viewport"></canvas>
+          </div>
+          <div class="side">
+            <div class="banner" id="banner">READY</div>
+            <div class="detail" id="detail">Defect: - | Conf: -
+W: -- mm | L: -- mm</div>
+            <div class="spec" id="specBar"></div>
+            <div class="cnts"><div class="o" id="okC">OK: 0</div><div class="n" id="ngC">NG: 0</div></div>
+            <button class="b-blue" id="bTrig">MANUAL TRIGGER (D100 = 1)</button>
+            <div class="row"><button class="b-slate" id="bAuto">AUTO: OFF</button><button class="b-teal" id="bCsv">EXPORT CSV</button></div>
+            <fieldset class="eng" id="engBox"><legend id="engLg">Engineer Parameters (Locked)</legend>
+              <label>AI Confidence Threshold: <b id="confV">0.55</b></label>
+              <input type="range" id="conf" min="0.10" max="0.95" step="0.05" value="0.55" disabled>
+              <label>DIM SPEC Width (Min - Max mm)</label>
+              <div class="row"><input type="number" id="wMin" step="0.1" disabled><input type="number" id="wMax" step="0.1" disabled></div>
+              <label>DIM SPEC Length (Min - Max mm)</label>
+              <div class="row"><input type="number" id="lMin" step="0.1" disabled><input type="number" id="lMax" step="0.1" disabled></div>
+              <div class="row"><div><label>ROI [x1,y1,x2,y2]</label><input type="text" id="roiIn" disabled></div><div><label>Pixel-to-MM</label><input type="text" id="pxIn" disabled></div></div>
+              <div class="row"><button class="b-sky" id="bCal" disabled>CALIBRATE MM</button><button class="b-amb" id="bSave" disabled>SAVE PARAMETERS</button></div>
+            </fieldset>
+          </div>
+        </div>
+        <div class="tbl"><table><thead><tr><th>ID</th><th>TIME</th><th>RESULT</th><th>DEFECT</th><th>CONF</th><th>W × L (mm)</th><th>CYCLE</th></tr></thead><tbody id="hist"></tbody></table></div>
+      </div>
+    </div>
+    <div class="ctl">
+      <span class="lbl">ส่วนทดสอบ (ไม่มีในโปรแกรมจริง):</span>
+      <button class="btn" id="bPlcDown">จำลองสายแลน PLC หลุด</button>
+      <button class="btn" id="bCamDown">จำลองกล้องหลุด (ครั้งถัดไป)</button>
+      <button class="btn" id="bBadCal">ใส่ Pixel-to-MM ผิด (ให้ลอง Calibrate แก้)</button>
+    </div>
+    <div id="log" role="log" aria-live="polite"></div>
+    <div class="note">ในตัวอย่างนี้ชิ้นงานสุ่มขนาดรอบค่ากลาง (กว้าง ≈ 21 mm ยาว ≈ 46.5 mm) มีตำหนิสุ่มประมาณ 10% และเวลา Cycle เป็นตัวเลขสมมติ <b>ไม่ใช่ผลวัดบน Raspberry Pi จริง</b> ตารางประวัติและปุ่ม Export CSV ทำงานกับข้อมูลจำลองเท่านั้น</div>
+
+    <div class="tw regs"><table>
+      <thead><tr><th>Register</th><th>ทิศทาง</th><th>ความหมาย</th><th style="text-align:right">ค่าตอนนี้</th></tr></thead>
+      <tbody>
+        <tr><td>D100</td><td>PLC → Pi</td><td>Trigger (1 = สั่งถ่ายภาพ)</td><td class="v" id="r100">0</td></tr>
+        <tr><td>D101</td><td>PLC → Pi</td><td>Model ID</td><td class="v" id="r101">1</td></tr>
+        <tr><td>D110</td><td>Pi → PLC</td><td>Heartbeat (สลับ 0/1 ทุก 1 วินาที)</td><td class="v" id="r110">0</td></tr>
+        <tr><td>D111</td><td>Pi → PLC</td><td>System Ready</td><td class="v" id="r111">1</td></tr>
+        <tr><td>D112</td><td>Pi → PLC</td><td>Busy</td><td class="v" id="r112">0</td></tr>
+        <tr><td>D113</td><td>Pi → PLC</td><td>ผลตรวจ (1 = OK, 2 = NG)</td><td class="v" id="r113">0</td></tr>
+        <tr><td>D114</td><td>Pi → PLC</td><td>NG Reason (1 ขนาด, 2 ตำหนิ, 3 กล้อง/ไม่พบชิ้นงาน)</td><td class="v" id="r114">0</td></tr>
+        <tr><td>D115</td><td>Pi → PLC</td><td>ความกว้าง × 100</td><td class="v" id="r115">0</td></tr>
+        <tr><td>D116</td><td>Pi → PLC</td><td>ความยาว × 100</td><td class="v" id="r116">0</td></tr>
+      </tbody></table></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrapx">
+    <h2>ภาพรวมระบบ</h2>
+    <p class="lead">แยกงานเป็นเธรดอิสระ (สื่อสาร PLC / ประมวลผลภาพ / บันทึกข้อมูลและหน้าจอ) เพื่อไม่ให้การเขียนไฟล์หรือวาดหน้าจอไปหน่วงรอบเวลาตรวจ และส่งผลกลับ PLC <b>ก่อน</b>จะบันทึกลงฐานข้อมูลเสมอ</p>
+    <div class="arch">
+      <div class="node"><b>กล้อง</b><span>มือถือ Android + แอป IP Webcam<br>ดึงภาพนิ่ง <code>/shot.jpg</code> เฉพาะตอน Trigger</span></div>
+      <div class="link"><i>→</i>HTTP<br>USB tethering</div>
+      <div class="node"><b>Raspberry Pi 5</b><span>OpenCV วัดขนาด · YOLO ตรวจตำหนิ<br>SQLite · Tkinter HMI</span></div>
+      <div class="link"><i>⇄</i>Modbus TCP<br>port 502</div>
+      <div class="node"><b>PLC FX5U</b><span>ส่ง Trigger · รับ OK/NG + ขนาด<br>ตรวจ Heartbeat · สั่งคัดแยก</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrapx">
+    <h2>ลำดับ Handshake (โหมด Trigger)</h2>
+    <div class="grid2">
+      <div class="card">
+        <ol class="steps">
+          <li><b>PLC</b> เขียน D100 = 1 เมื่อชิ้นงานถึงจุดตรวจ</li>
+          <li><b>Pi</b> จับขอบขาขึ้นของ D100 เขียน Busy = 1 และเคลียร์ผลเก่า</li>
+          <li><b>Pi</b> ดึงภาพ → ตัด ROI → วัดขนาด (OpenCV) → ตรวจตำหนิ (YOLO)</li>
+          <li><b>Pi</b> เขียน D112–D116 ในคำสั่งเดียว (Busy = 0, ผล, สาเหตุ, กว้าง, ยาว) เพื่อให้ PLC ไม่อ่านค่าครึ่งๆ กลางๆ</li>
+          <li><b>PLC</b> อ่านผล สั่งชุดคัดแยก แล้วรีเซ็ต D100 = 0</li>
+          <li><b>Pi</b> บันทึก SQLite และรูป NG แบบ asynchronous</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>ชั้นป้องกันที่ออกแบบไว้</h3>
+        <ul class="ticks">
+          <li><b>PLC:</b> Heartbeat D110 ค้างเกิน 3 วินาที → แจ้ง Alarm / หยุดสายพาน</li>
+          <li><b>แอป:</b> ไฟล์ <code>/tmp/vision_alive</code> ไม่อัปเดตเกิน 10 วินาที → สคริปต์ kill แล้วเปิดโปรแกรมใหม่</li>
+          <li><b>ระบบ:</b> Hardware Watchdog ของบอร์ด รีบูตถ้า OS ค้างทั้งเครื่อง</li>
+          <li><b>ไฟดับ:</b> OverlayFS (root เป็น read-only) + เก็บ SQLite/รูป/Config ไว้ไดรฟ์แยก ext4</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrapx">
+    <h2>ตัวอย่างโค้ด</h2>
+    <p class="lead">ส่วนตัดสินผลและส่งกลับ PLC (ย่อมาบางส่วน)</p>
+<pre class="code" id="code">def run_inspection(self):
+    ok, frame, fetch_ms = self.camera.capture()      # GET /shot.jpg
+    if not ok:
+        return False, 3, "CAMERA_ERROR", ...         # ส่ง NG reason 3 กลับ PLC
+
+    roi = frame[y1:y2, x1:x2].copy()
+    found, w_px, l_px, box = self._find_part_rect(roi)   # OpenCV minAreaRect
+    if not found:
+        return False, 3, "NO_PART", ...
+
+    width_mm  = w_px * self.cfg["pixel_to_mm"]
+    length_mm = l_px * self.cfg["pixel_to_mm"]
+    dim_ok = (spec_w_min &lt;= width_mm &lt;= spec_w_max
+              and spec_l_min &lt;= length_mm &lt;= spec_l_max)
+
+    boxes = self.model.predict(roi, imgsz=416,
+                               conf=self.cfg["conf_threshold"])[0].boxes
+    if len(boxes) &gt; 0:  return False, 2, top_defect, ...   # พบตำหนิ
+    if not dim_ok:      return False, 1, "DIM_OUT_OF_SPEC", ...
+    return True, 0, "NONE", ...
+
+def send_inspection_result(self, is_ok, ng_reason, width_mm, length_mm):
+    # D112..D116 ในคำสั่งเดียว: [Busy=0, Result, Reason, W*100, L*100]
+    self._safe_write_registers(REG_BUSY,
+        [0, 1 if is_ok else 2, ng_reason,
+         int(round(width_mm * 100)), int(round(length_mm * 100))])</pre>
+  </div>
+</section>
+
+<section>
+  <div class="wrapx">
+    <h2>สถานะงาน และข้อจำกัด</h2>
+    <div class="grid3">
+      <div class="card"><h3>สิ่งที่ทำไว้</h3><ul class="ticks"><li>ออกแบบสถาปัตยกรรม Register Map และลำดับ Handshake</li><li>เขียนโค้ด Python ต้นแบบ: สื่อสาร PLC, วัดขนาด, ตรวจตำหนิ, บันทึกข้อมูล, HMI</li><li>ทำหน้าจอจำลองบนเว็บให้ลองเล่นได้</li></ul></div>
+      <div class="card"><h3>ยังไม่ได้ทำ / ยังไม่ได้ยืนยัน</h3><ul class="ticks"><li>ยังไม่ได้ทดสอบกับ Raspberry Pi และ PLC จริงบนสายการผลิต</li><li>ยังไม่ได้เทรนโมเดล YOLO กับตำหนิของชิ้นงานจริง และยังไม่มีตัวเลขความแม่นยำ</li><li>เวลา Cycle ที่เห็นในตัวอย่างเป็นค่าสมมติ ต้องวัดบนบอร์ดจริง</li></ul></div>
+      <div class="card"><h3>แนวทางต่อ</h3><ul class="ticks"><li>ทดสอบบนโต๊ะกับ FX5U ก่อน (ตั้ง Modbus device assignment ใน GX Works3)</li><li>เก็บภาพชิ้นงาน OK/NG จริงเพื่อเทรนและวัดความแม่นยำ</li><li>ต่อยอดเป็น Vision-Guided (ส่งค่าชดเชย X, Y, θ ให้แกน Servo)</li></ul></div>
+    </div>
+    <div class="warnbox" style="margin-top:16px">⚠ หน้านี้แสดงงานออกแบบและการจำลอง ไม่ได้เป็นระบบที่ใช้งานในโรงงาน และไม่มีข้อมูลหรือชิ้นงานของบริษัทใดอยู่ในโปรเจกต์นี้ ค่า IP, PIN และตัวเลขสเปกเป็นค่าตัวอย่าง</div>
+  </div>
+</section>
+
+<div class="footer">© 2026 Gittisak Tongob</div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var TRUE_MM_PER_PX = 0.2;              // physical scale of the simulated camera
+  var W = 640, H = 480;
+  var cfg = { roi: [200, 60, 440, 420], px: 0.2, wMin: 20.0, wMax: 22.0, lMin: 45.0, lMax: 48.0, conf: 0.55 };
+  var PIN = '1234', AUTO_LOCK = 300;
+  var S = { eng: false, lockLeft: 0, ok: 0, ng: 0, id: 0, hb: 0, plcUp: true, camDown: false, busy: false, auto: false, last: null, hist: [], reg: { 100: 0, 101: 1, 110: 0, 111: 1, 112: 0, 113: 0, 114: 0, 115: 0, 116: 0 } };
+  var cv = $('cv'), g = cv.getContext('2d');
+
+  function log(msg, cls) {
+    var t = new Date().toTimeString().slice(0, 8), l = $('log'), d = document.createElement('div');
+    d.textContent = '[' + t + '] ' + msg; if (cls) d.className = cls; l.appendChild(d);
+    while (l.children.length > 200) l.removeChild(l.firstChild); l.scrollTop = l.scrollHeight;
+  }
+  function setReg(a, v) { S.reg[a] = v; var e = $('r' + a); if (e) e.textContent = v; }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function gauss(m, s) { var u = 0, v = 0; while (!u) u = Math.random(); v = Math.random(); return m + s * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+  function specText() { return 'ACTIVE SPEC | W: ' + cfg.wMin.toFixed(2) + '–' + cfg.wMax.toFixed(2) + ' mm | L: ' + cfg.lMin.toFixed(2) + '–' + cfg.lMax.toFixed(2) + ' mm'; }
+  function syncInputs() {
+    $('wMin').value = cfg.wMin; $('wMax').value = cfg.wMax; $('lMin').value = cfg.lMin; $('lMax').value = cfg.lMax;
+    $('roiIn').value = cfg.roi.join(','); $('pxIn').value = cfg.px.toFixed(6); $('conf').value = cfg.conf; $('confV').textContent = cfg.conf.toFixed(2);
+    $('specBar').textContent = specText();
+  }
+
+  // ---------- drawing ----------
+  function drawBelt() {
+    g.fillStyle = '#23262d'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#1a1c21'; g.fillRect(110, 0, 420, H);
+    g.strokeStyle = '#2c3038'; g.lineWidth = 2;
+    for (var y = 10; y < H; y += 36) { g.beginPath(); g.moveTo(110, y); g.lineTo(530, y); g.stroke(); }
+  }
+  function partCorners(p) {
+    var hw = p.wPx / 2, hl = p.lPx / 2, c = Math.cos(p.ang), s = Math.sin(p.ang);
+    return [[-hw, -hl], [hw, -hl], [hw, hl], [-hw, hl]].map(function (q) { return [p.cx + q[0] * c - q[1] * s, p.cy + q[0] * s + q[1] * c]; });
+  }
+  function drawPart(p) {
+    var c = partCorners(p);
+    g.beginPath(); g.moveTo(c[0][0], c[0][1]); for (var i = 1; i < 4; i++) g.lineTo(c[i][0], c[i][1]); g.closePath();
+    var gr = g.createLinearGradient(c[0][0], c[0][1], c[2][0], c[2][1]); gr.addColorStop(0, '#c9ced6'); gr.addColorStop(1, '#8e949e');
+    g.fillStyle = gr; g.fill(); g.strokeStyle = '#555b66'; g.lineWidth = 2; g.stroke();
+    if (p.defect) {
+      g.save(); g.translate(p.cx, p.cy); g.rotate(p.ang);
+      g.strokeStyle = '#3a3d44'; g.lineWidth = 2.2; g.beginPath();
+      g.moveTo(p.dx - 16, p.dy - 9); g.lineTo(p.dx + 4, p.dy + 3); g.lineTo(p.dx + 18, p.dy + 10); g.stroke();
+      g.restore();
+    }
+  }
+  function label(txt, x, y, col, size) { g.font = 'bold ' + (size || 13) + 'px "JetBrains Mono",monospace'; g.fillStyle = '#000a'; g.fillRect(x - 2, y - (size || 13), g.measureText(txt).width + 6, (size || 13) + 5); g.fillStyle = col; g.fillText(txt, x, y); }
+  function render() {
+    drawBelt();
+    var r = S.last;
+    if (S.eng || !r) {
+      if (r && r.part) drawPart(r.part);
+      if (!r) { g.fillStyle = '#64748b'; g.font = '15px Arial'; g.textAlign = 'center'; g.fillText('Waiting for Trigger (D100) or Unlock Engineer Mode to Draw ROI...', W / 2, H / 2); g.textAlign = 'left'; }
+    } else if (r.offline) {
+      g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.fillStyle = '#ef4444'; g.font = 'bold 22px Arial'; g.textAlign = 'center';
+      g.fillText('IP WEBCAM OFFLINE / TIMEOUT', W / 2, H / 2); g.textAlign = 'left';
+    } else {
+      if (r.part) drawPart(r.part);
+      var R = cfg.roi; g.strokeStyle = '#64748b'; g.lineWidth = 1; g.strokeRect(R[0], R[1], R[2] - R[0], R[3] - R[1]);
+      if (r.part) {
+        var c = partCorners(r.part); g.strokeStyle = r.dimOk ? '#22c55e' : '#fb923c'; g.lineWidth = 2.5;
+        g.beginPath(); g.moveTo(c[0][0], c[0][1]); for (var i = 1; i < 4; i++) g.lineTo(c[i][0], c[i][1]); g.closePath(); g.stroke();
+        if (r.defect) {
+          var d = r.part, bx = d.cx + d.dx * Math.cos(d.ang) - d.dy * Math.sin(d.ang), by = d.cy + d.dx * Math.sin(d.ang) + d.dy * Math.cos(d.ang);
+          g.strokeStyle = '#ef4444'; g.lineWidth = 2.5; g.strokeRect(bx - 28, by - 20, 56, 40); label(r.defectName + ' ' + r.conf.toFixed(2), bx - 28, by - 26, '#ef4444', 12);
+        }
+        label('W:' + r.w.toFixed(2) + 'mm L:' + r.l.toFixed(2) + 'mm | Snap:' + r.snap + 'ms', 12, H - 14, '#fde047', 13);
+      } else label('NO PART DETECTED IN ROI', R[0] + 8, R[1] + 24, '#ef4444', 14);
+    }
+    if (S.eng) {
+      var Q = cfg.roi; g.save(); g.setLineDash([7, 5]); g.strokeStyle = '#fbbf24'; g.lineWidth = 2; g.strokeRect(Q[0], Q[1], Q[2] - Q[0], Q[3] - Q[1]); g.restore();
+      label('ROI [' + Q.join(',') + ']', Q[0] + 2, Math.max(16, Q[1] - 8), '#fbbf24', 12);
+      g.fillStyle = '#fbbf24'; g.fillRect(Q[2] - 8, Q[3] - 8, 16, 16); g.strokeStyle = '#0f172a'; g.lineWidth = 2; g.strokeRect(Q[2] - 8, Q[3] - 8, 16, 16);
+    }
+  }
+
+  // ---------- inspection simulation ----------
+  function makePart() {
+    var wMm = gauss(21.0, 0.45), lMm = gauss(46.6, 0.85), def = Math.random() < 0.10;
+    return { cx: 320 + rnd(-10, 10), cy: 240 + rnd(-12, 12), ang: rnd(-0.12, 0.12), wPx: wMm / TRUE_MM_PER_PX, lPx: lMm / TRUE_MM_PER_PX, defect: def, dx: rnd(-14, 14), dy: rnd(-60, 60), wMm: wMm, lMm: lMm };
+  }
+  function inspect() {
+    if (S.camDown) { S.camDown = false; $('bCamDown').classList.remove('on'); return { offline: true, ok: false, reason: 3, name: 'CAMERA_ERROR', conf: 0, w: 0, l: 0, snap: 1500 }; }
+    var p = makePart(); if (S.forceDef) { p.defect = true; S.forceDef = false; } var snap = Math.round(rnd(42, 78));
+    var wm = (p.wPx * (1 + rnd(-0.004, 0.004))) * cfg.px, lm = (p.lPx * (1 + rnd(-0.004, 0.004))) * cfg.px;
+    var dimOk = wm >= cfg.wMin && wm <= cfg.wMax && lm >= cfg.lMin && lm <= cfg.lMax;
+    var names = ['SCRATCH', 'DENT', 'CRACK'], defName = names[Math.floor(Math.random() * 3)], conf = rnd(0.45, 0.96);
+    if (p.defect && S.forceDefConf) conf = 0.9; var det = p.defect && conf >= cfg.conf;
+    var res = { part: p, snap: snap, w: wm, l: lm, dimOk: dimOk, defect: det, defectName: defName, conf: det ? conf : 0 };
+    if (det) { res.ok = false; res.reason = 2; res.name = defName; }
+    else if (!dimOk) { res.ok = false; res.reason = 1; res.name = 'DIM_OUT_OF_SPEC'; res.conf = 0; }
+    else { res.ok = true; res.reason = 0; res.name = 'NONE'; res.conf = 0; }
+    res.cycle = snap + Math.round(rnd(95, 150)) + 20;
+    return res;
+  }
+  function trigger(source) {
+    if (S.busy) return;
+    if (!S.plcUp) { log('Trigger ignored: PLC link is down (Pi cannot reach 192.168.3.39:502)', 'r'); return; }
+    S.busy = true; $('bTrig').disabled = true;
+    setReg(100, 1); log('PLC: D100 = 1 (' + source + ') → Rising edge detected', 'c');
+    setTimeout(function () {
+      setReg(112, 1); setReg(113, 0); log('Pi: D112 = 1 (Busy), D113 = 0', 'c');
+      var r = inspect();
+      setTimeout(function () {
+        setReg(112, 0); setReg(113, r.ok ? 1 : 2); setReg(114, r.reason); setReg(115, Math.round(r.w * 100)); setReg(116, Math.round(r.l * 100));
+        log('Pi: write D112..D116 → ' + (r.ok ? 'OK' : 'NG (' + r.name + ')') + '  W=' + r.w.toFixed(2) + ' L=' + r.l.toFixed(2) + '  cycle=' + r.cycle + ' ms', r.ok ? 'g' : 'y');
+        S.last = r; S.id++; if (r.ok) S.ok++; else S.ng++;
+        S.hist.unshift({ id: S.id, t: new Date().toTimeString().slice(0, 8), res: r.ok ? 'OK' : 'NG', def: r.ok ? 'NONE' : r.name, conf: r.conf, w: r.w, l: r.l, cy: r.cycle });
+        if (S.hist.length > 200) S.hist.pop();
+        updateResultUI(r); render();
+        setTimeout(function () { setReg(100, 0); S.busy = false; $('bTrig').disabled = false; log('PLC: read result, D100 = 0 (cycle complete)'); }, 160);
+      }, r.cycle);
+    }, 30);
+  }
+  function updateResultUI(r) {
+    var b = $('banner');
+    if (r.ok) { b.textContent = 'PASS (OK)'; b.className = 'banner ok'; } else { b.textContent = 'FAIL (' + r.name + ')'; b.className = 'banner ng'; }
+    $('okC').textContent = 'OK: ' + S.ok; $('ngC').textContent = 'NG: ' + S.ng; $('cyChip').textContent = 'Cycle: ' + r.cycle + ' ms';
+    $('detail').textContent = 'Defect: ' + r.name + ' | Conf: ' + r.conf.toFixed(2) + '\nW: ' + r.w.toFixed(2) + ' mm | L: ' + r.l.toFixed(2) + ' mm';
+    var h = S.hist[0], tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + h.id + '</td><td>' + h.t + '</td><td class="' + (h.res === 'OK' ? 'ok' : 'ng') + '">' + h.res + '</td><td>' + h.def + '</td><td>' + h.conf.toFixed(2) + '</td><td>' + h.w.toFixed(2) + ' × ' + h.l.toFixed(2) + '</td><td>' + h.cy + ' ms</td>';
+    var tb = $('hist'); tb.insertBefore(tr, tb.firstChild); while (tb.children.length > 60) tb.removeChild(tb.lastChild);
+  }
+
+  // ---------- heartbeat, auto, lock timer ----------
+  var lastHbOk = Date.now();
+  setInterval(function () {
+    if (S.plcUp) { S.hb = 1 - S.hb; setReg(110, S.hb); $('hbChip').textContent = 'HB D110: ' + S.hb; lastHbOk = Date.now(); }
+    else if (Date.now() - lastHbOk > 3000 && !S.alarm) { S.alarm = true; log('PLC ALARM: Heartbeat D110 not updated for 3 s → conveyor stop (by PLC logic)', 'r'); }
+    if (S.auto && !S.busy && S.plcUp) trigger('auto conveyor');
+    if (S.eng) { S.lockLeft--; if (S.lockLeft <= 0) lockEng(); else $('lockT').textContent = 'Auto-Lock: ' + ('0' + Math.floor(S.lockLeft / 60)).slice(-2) + ':' + ('0' + (S.lockLeft % 60)).slice(-2); }
+  }, 1000);
+
+  // ---------- engineer mode ----------
+  var engIds = ['conf', 'wMin', 'wMax', 'lMin', 'lMax', 'roiIn', 'pxIn', 'bCal', 'bSave'];
+  function setEng(on) { engIds.forEach(function (i) { $(i).disabled = !on; }); }
+  function unlockEng() {
+    S.eng = true; S.lockLeft = AUTO_LOCK; setEng(true);
+    $('bEng').textContent = 'Lock Engineer Mode'; $('bEng').className = 'b-lock'; $('engLg').textContent = 'Engineer Parameters (UNLOCKED)'; $('engBox').classList.add('open');
+    $('vhd').textContent = 'ENGINEER MODE: Drag inside ROI to Move | Drag Corner to Resize | Drag Outside to Redraw'; $("vhd").classList.add("engon");
+    $('pinRow').classList.remove('show'); $('pinIn').value = ''; if (!S.last) S.last = null; render(); log('Engineer Mode unlocked (auto-lock in 5:00)', 'y');
+  }
+  function lockEng() {
+    S.eng = false; setEng(false); $('lockT').textContent = '';
+    $('bEng').textContent = 'Engineer Mode (Locked)'; $('bEng').className = 'b-slate'; $('engLg').textContent = 'Engineer Parameters (Locked)'; $('engBox').classList.remove('open');
+    $('vhd').textContent = 'INSPECTION VIEWPORT (/shot.jpg) — Unlock Engineer Mode to Drag/Draw ROI'; $("vhd").classList.remove("engon"); syncInputs(); render(); log('Engineer Mode locked');
+  }
+  $('bEng').onclick = function () { if (S.eng) lockEng(); else { $('pinRow').classList.toggle('show'); $('pinIn').focus(); } };
+  function tryPin() { if ($('pinIn').value === PIN) unlockEng(); else { log('Access Denied: wrong PIN', 'r'); $('pinIn').value = ''; } }
+  $('pinOk').onclick = tryPin; $('pinIn').onkeydown = function (e) { if (e.key === 'Enter') tryPin(); };
+  function touchEng() { if (S.eng) S.lockLeft = AUTO_LOCK; }
+  ['conf', 'wMin', 'wMax', 'lMin', 'lMax', 'roiIn', 'pxIn'].forEach(function (i) { $(i).addEventListener('input', touchEng); });
+  $('conf').oninput = function () { $('confV').textContent = (+this.value).toFixed(2); };
+  $('bSave').onclick = function () {
+    try {
+      var roi = $('roiIn').value.split(',').map(function (v) { return parseInt(v.trim(), 10); });
+      if (roi.length !== 4 || roi.some(isNaN) || roi[2] <= roi[0] || roi[3] <= roi[1]) throw new Error('ROI ต้องมี 4 ค่า (x1,y1,x2,y2)');
+      var px = parseFloat($('pxIn').value); if (!(px > 0)) throw new Error('Pixel-to-MM ต้องมากกว่า 0');
+      var a = +$('wMin').value, b = +$('wMax').value, c = +$('lMin').value, d = +$('lMax').value;
+      if (a <= 0 || c <= 0) throw new Error('ค่าสเปก Min ต้องมากกว่า 0 mm'); if (a >= b) throw new Error('Width Min ต้องน้อยกว่า Width Max'); if (c >= d) throw new Error('Length Min ต้องน้อยกว่า Length Max');
+      roi = [Math.max(0, roi[0]), Math.max(0, roi[1]), Math.min(W, roi[2]), Math.min(H, roi[3])];
+      cfg.roi = roi; cfg.px = px; cfg.wMin = a; cfg.wMax = b; cfg.lMin = c; cfg.lMax = d; cfg.conf = +$('conf').value; touchEng(); syncInputs(); render();
+      log('Saved → vision_config.json (ROI, Pixel-to-MM, DIM SPEC, Confidence)', 'g');
+    } catch (e) { log('Invalid Input: ' + e.message, 'r'); }
+  };
+  $('bCal').onclick = function () {
+    var kw = parseFloat(prompt('กรอกความกว้างจริง (Width) ของชิ้นงานมาตรฐาน (mm):', '21'));
+    if (!(kw > 0)) return; var kl = parseFloat(prompt('กรอกความยาวจริง (Length) ของชิ้นงานมาตรฐาน (mm):', '46.5')); if (!(kl > 0)) return;
+    touchEng();
+    var wPx = (kw / TRUE_MM_PER_PX) * (1 + rnd(-0.003, 0.003)), lPx = (kl / TRUE_MM_PER_PX) * (1 + rnd(-0.003, 0.003));   // master part as seen by the simulated camera
+    var r = ((kw / wPx) + (kl / lPx)) / 2; cfg.px = Math.round(r * 1e6) / 1e6; syncInputs();
+    var b = $('banner'); b.textContent = 'CALIBRATED'; b.className = 'banner cal';
+    $('detail').textContent = 'Master: ' + kw.toFixed(2) + ' x ' + kl.toFixed(2) + ' mm\nNew Ratio: ' + cfg.px.toFixed(6) + ' mm/px';
+    log('Calibrate: measured ' + wPx.toFixed(1) + ' x ' + lPx.toFixed(1) + ' px → pixel_to_mm = ' + cfg.px.toFixed(6) + ' (saved)', 'g');
+  };
+
+  // ---------- ROI drag (move / resize / redraw) ----------
+  var drag = null;
+  function pos(e) { var r = cv.getBoundingClientRect(); return [Math.max(0, Math.min(W, Math.round((e.clientX - r.left) * W / r.width))), Math.max(0, Math.min(H, Math.round((e.clientY - r.top) * H / r.height)))]; }
+  cv.addEventListener('pointerdown', function (e) {
+    if (!S.eng) return; touchEng(); var p = pos(e), R = cfg.roi.slice(), tol = 22;
+    if (Math.abs(p[0] - R[2]) <= tol && Math.abs(p[1] - R[3]) <= tol) drag = { m: 'rs', s: p, o: R };
+    else if (p[0] >= R[0] && p[0] <= R[2] && p[1] >= R[1] && p[1] <= R[3]) drag = { m: 'mv', s: p, o: R };
+    else { drag = { m: 'dw', s: p, o: R }; cfg.roi = [p[0], p[1], p[0] + 10, p[1] + 10]; }
+    cv.setPointerCapture(e.pointerId); render();
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (!drag) return; var p = pos(e), o = drag.o, s = drag.s;
+    if (drag.m === 'mv') { var w = o[2] - o[0], h = o[3] - o[1], x = Math.max(0, Math.min(W - w, o[0] + p[0] - s[0])), y = Math.max(0, Math.min(H - h, o[1] + p[1] - s[1])); cfg.roi = [x, y, x + w, y + h]; }
+    else if (drag.m === 'rs') cfg.roi = [o[0], o[1], Math.max(o[0] + 20, p[0]), Math.max(o[1] + 20, p[1])];
+    else { var a = Math.min(s[0], p[0]), b = Math.max(s[0], p[0]), c = Math.min(s[1], p[1]), d = Math.max(s[1], p[1]); if (b - a >= 20 && d - c >= 20) cfg.roi = [a, c, b, d]; }
+    $('roiIn').value = cfg.roi.join(','); render();
+  });
+  cv.addEventListener('pointerup', function () { drag = null; });
+
+  // ---------- operator buttons ----------
+  $('bTrig').onclick = function () { trigger('manual'); };
+  $('bAuto').onclick = function () { S.auto = !S.auto; this.textContent = 'AUTO: ' + (S.auto ? 'ON' : 'OFF'); this.className = S.auto ? 'b-ind' : 'b-slate'; log('Auto conveyor trigger ' + (S.auto ? 'ON' : 'OFF')); };
+  $('bCsv').onclick = function () {
+    if (!S.hist.length) { log('Export CSV: ยังไม่มีข้อมูล (กด Trigger ก่อน)', 'y'); return; }
+    var rows = ['id,timestamp,result,defect_type,confidence,width_mm,length_mm,cycle_time_ms'];
+    S.hist.slice().reverse().forEach(function (h) { rows.push([h.id, h.t, h.res, h.def, h.conf.toFixed(2), h.w.toFixed(2), h.l.toFixed(2), h.cy].join(',')); });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'inspection_report_simulated.csv'; a.click(); log('Export CSV: ' + S.hist.length + ' rows (simulated data)', 'g');
+  };
+  $('bPlcDown').onclick = function () {
+    S.plcUp = !S.plcUp; S.alarm = false; lastHbOk = Date.now(); this.classList.toggle('on', !S.plcUp); this.textContent = S.plcUp ? 'จำลองสายแลน PLC หลุด' : 'ต่อสายแลน PLC กลับ';
+    var c = $('plcChip'); c.textContent = S.plcUp ? 'PLC: CONNECTED' : 'PLC: DISCONNECTED'; c.classList.toggle('ok', S.plcUp);
+    log(S.plcUp ? 'PLC link restored → D111 = 1 (Ready)' : 'PLC link lost → Pi retries every 1 s', S.plcUp ? 'g' : 'r'); setReg(111, S.plcUp ? 1 : S.reg[111]);
+  };
+  $('bCamDown').onclick = function () { S.camDown = !S.camDown; this.classList.toggle('on', S.camDown); log(S.camDown ? 'Camera will time out on next trigger (→ NG reason 3)' : 'Camera fault cleared', 'y'); };
+  $('bBadCal').onclick = function () { cfg.px = 0.17; syncInputs(); log('Pixel-to-MM set to 0.170000 (wrong). Parts will now read out of spec → unlock Engineer Mode and press CALIBRATE MM', 'y'); };
+
+  // ---------- init ----------
+  syncInputs(); drawBelt(); render();
+  setTimeout(function () { log('AI Vision Inspection HMI ready (simulated Pi 5 + FX5U). Press MANUAL TRIGGER.', 'g'); }, 250);
+  // #demo: pre-fill a few results so a screenshot shows the full UI
+  if (location.hash === '#demo') {
+    var n = 0, iv = setInterval(function () { if (!S.busy) { if (n === 3 || n === 8 || n === 11) { S.forceDef = true; S.forceDefConf = true; } trigger('demo'); n++; } if (n >= 14) clearInterval(iv); }, 120);
+  }
+
+  // ---------- light syntax colouring ----------
+  (function () {
+    var el = $('code'), t = el.innerHTML;
+    t = t.replace(/(#[^\n]*)|("(?:[^"\\]|\\.)*")|\b(def|return|if|not|and|in|True|False|None)\b|\b(\d+)\b/g, function (m, c, s, k, n) { return c ? '<span class="c">' + c + '</span>' : s ? '<span class="s">' + s + '</span>' : k ? '<span class="k">' + k + '</span>' : '<span class="n">' + n + '</span>'; });
+    el.innerHTML = t;
+  })();
+})();
+</script>
+</body>
+</html>
