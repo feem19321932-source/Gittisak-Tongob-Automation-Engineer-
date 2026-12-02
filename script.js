@@ -19,6 +19,9 @@ const content = {
     proj4Eyebrow: 'MY DESIGN · MACHINE CONCEPT',
     proj4Desc: 'แนวคิดเครื่องพิมพ์สกรีนอัตโนมัติ โต๊ะหมุน 4 สถานี ชุดปาดสี แขนหยิบชิ้นงาน และสายพานเข้าเตาอบแห้ง พร้อม 3D simulation แสดงลำดับการทำงาน',
     proj4Cta: 'ดูแนวคิด 3D →',
+    proj5Eyebrow: 'SELF-STUDY · PLC · WINDOWS APP',
+    proj5Desc: 'โปรแกรม Windows ต่อ PLC Mitsubishi FX5U ผ่าน Modbus TCP อ่านค่า D, M, Y แบบเรียลไทม์ สั่ง ON/OFF และเขียนค่าลง PLC พร้อมตัวอย่างจำลองให้ลองเล่น และดาวน์โหลดโปรแกรมได้',
+    proj5Cta: 'ลองตัวอย่าง / ดาวน์โหลด →',
     navCerts: 'Certifications',
     navBack: '← Back Home',
     navContact: 'Contact Me',
@@ -72,6 +75,9 @@ const content = {
     proj4Eyebrow: 'MY DESIGN · MACHINE CONCEPT',
     proj4Desc: 'Concept for an automatic screen printing machine: 4-station rotary table, squeegee unit, pick-and-place arm and a drying conveyor, with a 3D simulation of the work cycle.',
     proj4Cta: 'View 3D Concept →',
+    proj5Eyebrow: 'SELF-STUDY · PLC · WINDOWS APP',
+    proj5Desc: 'A Windows app that connects to a Mitsubishi FX5U PLC over Modbus TCP: live D, M and Y readings, ON/OFF control and register writes — with a simulated demo to try in the browser and a downloadable build.',
+    proj5Cta: 'Try the Demo / Download →',
     navCerts: 'Certifications',
     navBack: '← Back Home',
     navContact: 'Contact Me',
@@ -326,6 +332,9 @@ function updateContent() {
   document.getElementById('proj4-eyebrow').textContent = c.proj4Eyebrow;
   document.getElementById('proj4-desc').textContent = c.proj4Desc;
   document.getElementById('proj4-cta').textContent = c.proj4Cta;
+  document.getElementById('proj5-eyebrow').textContent = c.proj5Eyebrow;
+  document.getElementById('proj5-desc').textContent = c.proj5Desc;
+  document.getElementById('proj5-cta').textContent = c.proj5Cta;
   document.querySelector('#work .h2').textContent = c.eduTitle;
   document.querySelector('.section-head-row .h2').textContent = c.featuredCerts;
   document.querySelector('.section-head-row .btn-outline-pill').textContent = c.viewAll;
