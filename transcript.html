@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Transcript (View Only) — Gittisak Tongob</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0a0a0a; --card:#141412; --ink:#f5f5f0; --muted:#9a9a95; --muted2:#c9c7c2; --line:#2a2a26; --line2:#333330; --lime:#d7ff3d; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font-family:'Noto Sans Thai',sans-serif; font-size:15px; -webkit-font-smoothing:antialiased; }
+  body { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  ::selection { background:var(--lime); color:var(--bg); }
+  .topnav { position:sticky; top:0; z-index:50; background:rgba(10,10,10,.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+  .wrapx { max-width:1000px; margin:0 auto; padding:0 24px; }
+  .topnav .wrapx { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:14px; padding-bottom:14px; }
+  .logo { display:flex; align-items:center; gap:10px; color:var(--ink); text-decoration:none; font-family:'Source Serif 4',serif; font-weight:700; font-size:16px; }
+  .logo i { width:14px; height:14px; background:var(--lime); border-radius:50%; }
+  .back { color:var(--ink); text-decoration:none; border:1px solid var(--line2); padding:9px 16px; border-radius:999px; font-size:13px; font-weight:600; white-space:nowrap; }
+  .back:hover { border-color:var(--lime); color:var(--lime); }
+  h1 { font-family:'Source Serif 4','Noto Sans Thai',serif; font-size:32px; margin:36px 0 8px; }
+  .eyebrow { color:var(--lime); font-size:12px; letter-spacing:1.5px; font-weight:600; margin-top:36px; }
+  .eyebrow + h1 { margin-top:8px; }
+  .note { background:rgba(245,185,66,.08); border:1px solid rgba(245,185,66,.35); border-radius:12px; padding:12px 16px; font-size:13.5px; line-height:1.75; color:#f0d9a4; margin:16px 0; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:18px 0 14px; }
+  .tab, .zoom { background:transparent; color:var(--ink); border:1px solid var(--line2); border-radius:999px; padding:8px 18px; font:600 13px 'Noto Sans Thai',sans-serif; cursor:pointer; }
+  .tab:hover, .zoom:hover { border-color:var(--lime); color:var(--lime); }
+  .tab.on { background:var(--lime); color:var(--bg); border-color:var(--lime); }
+  .zoom { margin-left:auto; }
+  .scroller { overflow:auto; border:1px solid var(--line); border-radius:14px; background:#1c1d1b; max-height:80vh; -webkit-overflow-scrolling:touch; }
+  /* shown as a background image (not an <img>) so it can't be dragged or "saved as" from the page */
+  .sheet { width:100%; aspect-ratio:1400/1980; background-size:100% 100%; background-repeat:no-repeat; pointer-events:none; }
+  .sheet.big { width:170%; }
+  .foot { text-align:center; color:#5a5a55; font-size:13px; padding:26px 0 40px; }
+  @media (max-width:768px) { .wrapx { padding:0 16px; } .logo { font-size:13px; } .back { padding:8px 12px; font-size:12px; } h1 { font-size:26px; } .sheet.big { width:230%; } }
+  /* no printing */
+  @media print { body * { display:none !important; } body::before { content:"Printing is disabled for this page."; display:block; padding:40px; font:16px sans-serif; color:#000; } }
+</style>
+</head>
+<body>
+<nav class="topnav"><div class="wrapx">
+  <a class="logo" href="index.html"><i></i>GITTISAK TONGOB</a>
+  <a class="back" href="index.html#work">← Back to Resume</a>
+</div></nav>
+
+<main class="wrapx">
+  <div class="eyebrow">EDUCATION · VIEW ONLY</div>
+  <h1 id="ttl">ใบแสดงผลการศึกษา</h1>
+  <div class="note" id="note">ภาพนี้<b>ปิดข้อมูลส่วนบุคคลแล้ว</b> (เลขประจำตัวประชาชน รหัสนักศึกษา วันเกิด) และมีลายน้ำ ใช้เพื่อประกอบการพิจารณาสมัครงานเท่านั้น <b>ไม่ใช่เอกสารทางการ</b> ผู้ที่ต้องการฉบับจริงสามารถติดต่อผ่านช่องทางในหน้าแรก</div>
+  <div class="bar">
+    <button class="tab" data-l="th">ภาษาไทย</button>
+    <button class="tab" data-l="en">English</button>
+    <button class="zoom" id="zoom">ขยาย</button>
+  </div>
+  <div class="scroller" id="scroller"><div class="sheet" id="sheet" role="img" aria-label="ใบแสดงผลการศึกษา ปิดข้อมูลส่วนบุคคล"></div></div>
+</main>
+<div class="foot">© 2026 Gittisak Tongob</div>
+
+<script>
+(function () {
+  var IMG = { th: 'assets/transcript-th.jpg', en: 'assets/transcript-en.jpg' };
+  var TXT = {
+    th: { t: 'ใบแสดงผลการศึกษา', n: 'ภาพนี้<b>ปิดข้อมูลส่วนบุคคลแล้ว</b> (เลขประจำตัวประชาชน รหัสนักศึกษา วันเกิด) และมีลายน้ำ ใช้เพื่อประกอบการพิจารณาสมัครงานเท่านั้น <b>ไม่ใช่เอกสารทางการ</b> ผู้ที่ต้องการฉบับจริงสามารถติดต่อผ่านช่องทางในหน้าแรก', z: ['ขยาย', 'ย่อ'] },
+    en: { t: 'Academic Transcript', n: 'This image has <b>personal data redacted</b> (national ID, student ID, date of birth) and is watermarked. It is provided for job-application review only and is <b>not an official document</b>. Please use the contact details on the home page to request the official copy.', z: ['Zoom in', 'Zoom out'] }
+  };
+  var lang = 'th';
+  try { var s = localStorage.getItem('lang'); if (s === 'en' || s === 'th') lang = s; } catch (e) {}
+  var big = false;
+  function apply() {
+    document.getElementById('sheet').style.backgroundImage = 'url("' + IMG[lang] + '")';
+    document.getElementById('ttl').textContent = TXT[lang].t;
+    document.getElementById('note').innerHTML = TXT[lang].n;
+    document.getElementById('zoom').textContent = TXT[lang].z[big ? 1 : 0];
+    document.documentElement.lang = lang;
+    document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('on', b.dataset.l === lang); });
+  }
+  document.querySelectorAll('.tab').forEach(function (b) { b.onclick = function () { lang = b.dataset.l; apply(); }; });
+  document.getElementById('zoom').onclick = function () { big = !big; document.getElementById('sheet').classList.toggle('big', big); apply(); };
+  // make casual saving / copying harder (this does not stop screenshots)
+  ['contextmenu', 'dragstart', 'copy', 'cut'].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); }); });
+  document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && ['s', 'p', 'u'].indexOf(e.key.toLowerCase()) > -1) e.preventDefault(); });
+  apply();
+})();
+</script>
+</body>
+</html>

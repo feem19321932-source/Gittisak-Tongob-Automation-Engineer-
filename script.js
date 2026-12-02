@@ -22,6 +22,7 @@ const content = {
     proj5Eyebrow: 'SELF-STUDY · PLC · WINDOWS APP',
     proj5Desc: 'โปรแกรม Windows ต่อ PLC Mitsubishi FX5U ผ่าน Modbus TCP อ่านค่า D, M, Y แบบเรียลไทม์ สั่ง ON/OFF และเขียนค่าลง PLC พร้อมตัวอย่างจำลองให้ลองเล่น และดาวน์โหลดโปรแกรมได้',
     proj5Cta: 'ลองตัวอย่าง / ดาวน์โหลด →',
+    transcriptLink: 'ดูใบแสดงผลการศึกษา (ปิดข้อมูลส่วนตัว) →',
     navCerts: 'Certifications',
     navBack: '← Back Home',
     navContact: 'Contact Me',
@@ -78,6 +79,7 @@ const content = {
     proj5Eyebrow: 'SELF-STUDY · PLC · WINDOWS APP',
     proj5Desc: 'A Windows app that connects to a Mitsubishi FX5U PLC over Modbus TCP: live D, M and Y readings, ON/OFF control and register writes — with a simulated demo to try in the browser and a downloadable build.',
     proj5Cta: 'Try the Demo / Download →',
+    transcriptLink: 'View transcript (personal data redacted) →',
     navCerts: 'Certifications',
     navBack: '← Back Home',
     navContact: 'Contact Me',
@@ -336,6 +338,7 @@ function updateContent() {
   document.getElementById('proj5-desc').textContent = c.proj5Desc;
   document.getElementById('proj5-cta').textContent = c.proj5Cta;
   document.querySelector('#work .h2').textContent = c.eduTitle;
+  document.getElementById('transcript-link').textContent = c.transcriptLink;
   document.querySelector('.section-head-row .h2').textContent = c.featuredCerts;
   document.querySelector('.section-head-row .btn-outline-pill').textContent = c.viewAll;
 

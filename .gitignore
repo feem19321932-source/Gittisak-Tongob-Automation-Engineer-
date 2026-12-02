@@ -28,3 +28,8 @@ thesis-1.pdf
 
 # Editor config
 .vscode/
+
+# Personal documents: only the redacted images in assets/ may be published
+Transcript_*.pdf
+Transcript*.pdf
+transcript*.pdf
