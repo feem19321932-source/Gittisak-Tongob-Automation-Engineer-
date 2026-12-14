@@ -134,6 +134,8 @@ const content = {
 };
 
 const certifications = [
+  { code: 'INTERN', issuer: 'DAICEL SAFETY SYSTEMS (THAILAND)', titleTh: 'ใบรับรองการฝึกงาน — Process Development', titleEn: 'Internship Certificate — Process Development', hours: 'ประมาณ 8 เดือน', hoursEn: 'About 8 months', date: 'มิ.ย. 2567 - ก.พ. 2568', dateEn: 'Jun 2024 - Feb 2025', pdfUrl: 'assets/cert-intern-daicel.jpg', image: 'assets/cert-intern-daicel.jpg' },
+  { code: 'INTERN', issuer: 'MITSUBISHI ELECTRIC CONSUMER PRODUCTS (THAILAND)', titleTh: 'ใบรับรองการฝึกงาน — Material Control', titleEn: 'Internship Certificate — Material Control', hours: '1,232 ชั่วโมง', hoursEn: '1,232 hours', date: 'เม.ย. - ก.ย. 2565', dateEn: 'Apr - Sep 2022', pdfUrl: 'assets/cert-intern-mitsubishi.jpg', image: 'assets/cert-intern-mitsubishi.jpg' },
   { code: 'PLC', issuer: 'DEPARTMENT OF SKILL DEVELOPMENT', titleTh: 'การใช้โปรแกรมพีแอลซีขั้นพื้นฐาน GxWork 2 (Mitsubishi)', titleEn: 'Basic PLC GxWork 2 (Mitsubishi)', hours: '30 ชั่วโมง', hoursEn: '30 hours', date: 'ธ.ค. 2568', dateEn: 'Dec 2025', pdfUrl: 'assets/cert-plc.pdf', image: 'assets/cert-plc.png' },
   { code: 'AUTO', issuer: 'DEPARTMENT OF SKILL DEVELOPMENT', titleTh: 'การเขียนโปรแกรมควบคุมระบบอัตโนมัติ', titleEn: 'Programing for Automation Systems', hours: '30 ชั่วโมง', hoursEn: '30 hours', date: 'พ.ค. 2569', dateEn: 'May 2026', pdfUrl: 'assets/cert-auto.pdf', image: 'assets/cert-auto.png' },
   { code: 'SCADA', issuer: 'MANUFACTURING AUTOMATION & ROBOTICS ACADEMY', titleTh: 'ระบบควบคุมและเก็บข้อมูล SCADA Genesis64 รุ่นที่ 4', titleEn: 'Supervisory Control and Data Acquisition (SCADA Genesis64)', hours: '2 วัน', hoursEn: '2 days', date: 'มิ.ย. 2569', dateEn: 'Jun 2026', pdfUrl: 'assets/cert-scada.pdf', image: 'assets/cert-scada.png' },

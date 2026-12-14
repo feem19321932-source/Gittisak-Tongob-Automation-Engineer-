@@ -250,7 +250,7 @@ a:focus-visible {
 }
 /* auto-scrolling certificate row on the home page */
 .cert-marquee { overflow: hidden; padding: 8px 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
-.cert-track { display: flex; width: max-content; animation: marquee 35s linear infinite; }
+.cert-track { display: flex; width: max-content; animation: marquee 49s linear infinite; }
 .cert-set { display: flex; gap: 22px; padding-right: 22px; }
 .cert-set .cert-card { width: min(320px, 78vw); flex-shrink: 0; }
 .cert-marquee:hover .cert-track, .cert-marquee:active .cert-track { animation-play-state: paused; }
