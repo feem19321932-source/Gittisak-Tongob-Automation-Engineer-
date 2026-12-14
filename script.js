@@ -61,6 +61,8 @@ const content = {
     viewThesis: 'View Full Thesis (PDF)',
     backToResume: '← Back to Resume',
     viewPDF: 'View PDF Certificate',
+    viewCert: 'ดูใบประกาศ',
+    viewInternCert: 'ดูใบรับรองการฝึกงาน →',
     hours30: '30 ชั่วโมง',
     hours2: '2 วัน'
   },
@@ -124,6 +126,8 @@ const content = {
     viewThesis: 'View Full Thesis (PDF)',
     backToResume: '← Back to Resume',
     viewPDF: 'View PDF Certificate',
+    viewCert: 'View Certificate',
+    viewInternCert: 'View internship certificate →',
     hours30: '30 hours',
     hours2: '2 days'
   }
@@ -132,7 +136,9 @@ const content = {
 const certifications = [
   { code: 'PLC', issuer: 'DEPARTMENT OF SKILL DEVELOPMENT', titleTh: 'การใช้โปรแกรมพีแอลซีขั้นพื้นฐาน GxWork 2 (Mitsubishi)', titleEn: 'Basic PLC GxWork 2 (Mitsubishi)', hours: '30 ชั่วโมง', hoursEn: '30 hours', date: 'ธ.ค. 2568', dateEn: 'Dec 2025', pdfUrl: 'assets/cert-plc.pdf', image: 'assets/cert-plc.png' },
   { code: 'AUTO', issuer: 'DEPARTMENT OF SKILL DEVELOPMENT', titleTh: 'การเขียนโปรแกรมควบคุมระบบอัตโนมัติ', titleEn: 'Programing for Automation Systems', hours: '30 ชั่วโมง', hoursEn: '30 hours', date: 'พ.ค. 2569', dateEn: 'May 2026', pdfUrl: 'assets/cert-auto.pdf', image: 'assets/cert-auto.png' },
-  { code: 'SCADA', issuer: 'MANUFACTURING AUTOMATION & ROBOTICS ACADEMY', titleTh: 'ระบบควบคุมและเก็บข้อมูล SCADA Genesis64 รุ่นที่ 4', titleEn: 'Supervisory Control and Data Acquisition (SCADA Genesis64)', hours: '2 วัน', hoursEn: '2 days', date: 'มิ.ย. 2569', dateEn: 'Jun 2026', pdfUrl: 'assets/cert-scada.pdf', image: 'assets/cert-scada.png' }
+  { code: 'SCADA', issuer: 'MANUFACTURING AUTOMATION & ROBOTICS ACADEMY', titleTh: 'ระบบควบคุมและเก็บข้อมูล SCADA Genesis64 รุ่นที่ 4', titleEn: 'Supervisory Control and Data Acquisition (SCADA Genesis64)', hours: '2 วัน', hoursEn: '2 days', date: 'มิ.ย. 2569', dateEn: 'Jun 2026', pdfUrl: 'assets/cert-scada.pdf', image: 'assets/cert-scada.png' },
+  { code: 'PC', issuer: 'SISAKET TECHNICAL COLLEGE', titleTh: 'ประกอบคอมพิวเตอร์และติดตั้งโปรแกรม', titleEn: 'Computer Assembly and Software Installation', hours: '15 ชั่วโมง', hoursEn: '15 hours', date: 'ส.ค. 2564', dateEn: 'Aug 2021', pdfUrl: 'assets/cert-computer.jpg', image: 'assets/cert-computer.jpg' },
+  { code: 'BIZ', issuer: 'SISAKET TECHNICAL COLLEGE', titleTh: 'การสร้างจิตสำนึกในการเป็นผู้ประกอบการและการเขียนแผนธุรกิจ', titleEn: 'Entrepreneurial Mindset and Business Plan Writing', hours: '1 วัน', hoursEn: '1 day', date: 'ส.ค. 2563', dateEn: 'Aug 2020', pdfUrl: 'assets/cert-business.jpg', image: 'assets/cert-business.jpg' }
 ];
 
 const experience = [
@@ -158,11 +164,12 @@ const experience = [
 
 const internships = [
   {
-    period: { th: 'มิ.ย. 2565 - ก.ย. 2565', en: 'Jun 2022 - Sep 2022' },
+    period: { th: 'มิ.ย. 2567 - ก.พ. 2568', en: 'Jun 2024 - Feb 2025' },
+    certUrl: 'assets/cert-intern-daicel.jpg',
     location: { th: 'ประเทศไทย', en: 'Thailand' },
     role: { th: 'นักศึกษาฝึกงาน', en: 'Intern' },
     department: 'Process Development',
-    company: { th: 'ไดเซล เซฟตี้ ซีสเต็มส์ (ประเทศไทย) จำกัด', en: 'Diesel Safety Systems (Thailand) Co., Ltd.' },
+    company: { th: 'ไดเซล เซฟตี้ ซีสเต็มส์ (ประเทศไทย) จำกัด', en: 'Daicel Safety Systems (Thailand) Co., Ltd.' },
     bullets: {
       th: [
         'ควบคุมค่าพารามิเตอร์ของเครื่องจักร',
@@ -179,7 +186,8 @@ const internships = [
     }
   },
   {
-    period: { th: 'มิ.ย. 2565 - ก.ย. 2565', en: 'Jun 2022 - Sep 2022' },
+    period: { th: 'เม.ย. 2565 - ก.ย. 2565', en: 'Apr 2022 - Sep 2022' },
+    certUrl: 'assets/cert-intern-mitsubishi.jpg',
     location: { th: 'ประเทศไทย', en: 'Thailand' },
     role: { th: 'นักศึกษาฝึกงาน', en: 'Intern' },
     department: 'Material Control',
@@ -234,7 +242,7 @@ function renderCertCard(cert, lang) {
         <h3 class="cert-title">${title}</h3>
         <div class="cert-en">${lang === 'th' ? cert.titleEn : cert.titleTh}</div>
         <div class="cert-meta with-border"><span>${hours}</span><span>${date}</span></div>
-        <a href="${cert.pdfUrl}" target="_blank" class="btn-outline-pill" style="display:block;text-align:center;">${c.viewPDF}</a>
+        <a href="${cert.pdfUrl}" target="_blank" class="btn-outline-pill" style="display:block;text-align:center;">${cert.pdfUrl.endsWith('.pdf') ? c.viewPDF : c.viewCert}</a>
       </div>
     </div>`;
 }
@@ -432,6 +440,7 @@ function renderInternships() {
           <ul class="bullets">
             ${bullets.map(b => `<li>${b}</li>`).join('')}
           </ul>
+          ${job.certUrl ? `<a href="${job.certUrl}" target="_blank" rel="noopener" class="btn-outline-pill" style="display:inline-block;margin-top:16px;">${content[currentLang].viewInternCert}</a>` : ''}
         </div>
       </div>`;
   }).join('');
@@ -439,7 +448,7 @@ function renderInternships() {
 }
 
 function renderCertCards() {
-  document.getElementById('cert-grid-home').innerHTML = certifications.map(cert => renderCertCardHome(cert, currentLang)).join('');
+  document.getElementById('cert-grid-home').innerHTML = certifications.slice(0, 3).map(cert => renderCertCardHome(cert, currentLang)).join('');
   document.getElementById('cert-grid-page').innerHTML = certifications.map(cert => renderCertCard(cert, currentLang)).join('');
 }
 
@@ -448,7 +457,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // Initial render
   renderExperience();
   renderInternships();
-  document.getElementById('cert-grid-home').innerHTML = certifications.map(cert => renderCertCardHome(cert, currentLang)).join('');
+  document.getElementById('cert-grid-home').innerHTML = certifications.slice(0, 3).map(cert => renderCertCardHome(cert, currentLang)).join('');
   document.getElementById('cert-grid-page').innerHTML = certifications.map(cert => renderCertCard(cert, currentLang)).join('');
   document.getElementById('marquee-track').innerHTML = marqueeItems.concat(marqueeItems, marqueeItems)
     .map(t => `<span class="tag">${t} <span>✦</span></span>`).join('');

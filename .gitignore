@@ -24,6 +24,8 @@ cert-plc-1.png
 cert-scada-1.pdf
 cert-scada-1.png
 cert_files-*.pdf
+# raw certificate scans (only the watermarked JPGs in assets/ are published)
+/[0-9]*.pdf
 thesis-1.pdf
 
 # Editor config
