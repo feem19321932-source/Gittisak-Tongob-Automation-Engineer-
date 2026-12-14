@@ -265,6 +265,12 @@ function renderCertCardHome(cert, lang) {
     </div>`;
 }
 
+// two identical groups so the scrolling row loops without a gap
+function certMarqueeHtml() {
+  const cards = certifications.map(cert => renderCertCardHome(cert, currentLang)).join('');
+  return `<div class="cert-track"><div class="cert-set">${cards}</div><div class="cert-set" aria-hidden="true">${cards}</div></div>`;
+}
+
 function goHome() {
   document.getElementById('page-home').style.display = '';
   document.getElementById('page-certs').style.display = 'none';
@@ -448,7 +454,7 @@ function renderInternships() {
 }
 
 function renderCertCards() {
-  document.getElementById('cert-grid-home').innerHTML = certifications.slice(0, 3).map(cert => renderCertCardHome(cert, currentLang)).join('');
+  document.getElementById('cert-grid-home').innerHTML = certMarqueeHtml();
   document.getElementById('cert-grid-page').innerHTML = certifications.map(cert => renderCertCard(cert, currentLang)).join('');
 }
 
@@ -457,7 +463,7 @@ document.addEventListener('DOMContentLoaded', function() {
   // Initial render
   renderExperience();
   renderInternships();
-  document.getElementById('cert-grid-home').innerHTML = certifications.slice(0, 3).map(cert => renderCertCardHome(cert, currentLang)).join('');
+  document.getElementById('cert-grid-home').innerHTML = certMarqueeHtml();
   document.getElementById('cert-grid-page').innerHTML = certifications.map(cert => renderCertCard(cert, currentLang)).join('');
   document.getElementById('marquee-track').innerHTML = marqueeItems.concat(marqueeItems, marqueeItems)
     .map(t => `<span class="tag">${t} <span>✦</span></span>`).join('');

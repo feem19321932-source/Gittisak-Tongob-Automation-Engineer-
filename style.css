@@ -248,6 +248,23 @@ a:focus-visible {
   transform: translateY(-6px);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
 }
+/* auto-scrolling certificate row on the home page */
+.cert-marquee { overflow: hidden; padding: 8px 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); }
+.cert-track { display: flex; width: max-content; animation: marquee 35s linear infinite; }
+.cert-set { display: flex; gap: 22px; padding-right: 22px; }
+.cert-set .cert-card { width: min(320px, 78vw); flex-shrink: 0; }
+.cert-marquee:hover .cert-track, .cert-marquee:active .cert-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .cert-marquee { overflow-x: auto; }
+  .cert-track { animation: none; }
+  .cert-set[aria-hidden] { display: none; }
+}
+@media print {
+  .cert-marquee { overflow: visible; -webkit-mask-image: none; mask-image: none; }
+  .cert-track { animation: none; width: auto; }
+  .cert-set { flex-wrap: wrap; }
+  .cert-set[aria-hidden] { display: none; }
+}
 .cert-media { height: 110px; background: linear-gradient(135deg, var(--lime), #8fbf0f); display: flex; align-items: center; justify-content: center; }
 .cert-media.has-image { height: 200px; background: #fff; padding: 0; }
 .cert-media.has-image img { width: 100%; height: 100%; object-fit: contain; display: block; }
